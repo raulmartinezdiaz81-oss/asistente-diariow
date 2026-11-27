@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Mi Asistente Diario — Menú Principal</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-bar">
+    <div class="top-row">
+      <span class="moment-badge" id="momentBadge">Cargando...</span>
+      <div class="size-controls" aria-label="Tamaño de letra">
+        <button type="button" class="size-btn active" data-size="normal" onclick="setFontSize('normal')">A</button>
+        <button type="button" class="size-btn" data-size="lg" onclick="setFontSize('lg')">A+</button>
+        <button type="button" class="size-btn" data-size="xl" onclick="setFontSize('xl')">A++</button>
+      </div>
+    </div>
+    <div class="date-text" id="todayDate">Cargando fecha...</div>
+    <button type="button" class="sos-btn" onclick="openSosModal()">🚨 EMERGENCIAS 112</button>
+  </header>
+
+  <main class="menu-grid">
+    <a href="Secciones/agenda.html" class="menu-card c-agenda">
+      <div class="menu-icon">📅</div>
+      <div class="menu-title">AGENDA</div>
+      <div class="menu-sub">Citas y planes del día</div>
+    </a>
+
+    <a href="Secciones/urgencias.html" class="menu-card c-urgencias">
+      <div class="menu-icon">🚨</div>
+      <div class="menu-title">URGENCIAS</div>
+      <div class="menu-sub">Alicante · Editables</div>
+    </a>
+
+    <a href="Secciones/juegos.html" class="menu-card c-juegos">
+      <div class="menu-icon">🧩</div>
+      <div class="menu-title">JUEGOS</div>
+      <div class="menu-sub">Tablas, memoria y retos</div>
+    </a>
+
+    <a href="Secciones/notas.html" class="menu-card c-notas">
+      <div class="menu-icon">📝</div>
+      <div class="menu-title">NOTAS</div>
+      <div class="menu-sub">Dictar y escuchar</div>
+    </a>
+
+    <a href="Secciones/medicacion.html" class="menu-card c-meds">
+      <div class="menu-icon">💊</div>
+      <div class="menu-title">MEDICACIÓN</div>
+      <div class="menu-sub">Tomas, receta y salud</div>
+    </a>
+
+    <a href="Secciones/llamar.html" class="menu-card c-llamar">
+      <div class="menu-icon">📞</div>
+      <div class="menu-title">LLAMAR</div>
+      <div class="menu-sub">Familia y contactos</div>
+    </a>
+
+    <a href="Secciones/tiempo.html" class="menu-card c-tiempo">
+      <div class="menu-icon">🌤️</div>
+      <div class="menu-title">EL TIEMPO</div>
+      <div class="menu-sub">Qué ropa llevar</div>
+    </a>
+
+    <a href="Secciones/casa.html" class="menu-card c-casa">
+      <div class="menu-icon">🏠</div>
+      <div class="menu-title">MI CASA</div>
+      <div class="menu-sub">Dirección y copia</div>
+    </a>
+  </main>
+</div>
+
+<div id="sosModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h2 style="color:#dc2626;margin-top:0;font-size:28px;">🚨 LLAMAR AL 112</h2>
+    <p style="font-size:20px;font-weight:700;">¿Quieres llamar ahora a Emergencias?</p>
+    <a href="tel:112" class="call-link" style="background:#dc2626;font-size:24px;padding:18px;margin-bottom:12px;">📞 SÍ, LLAMAR AL 112</a>
+    <button type="button" class="action-btn btn-gray" onclick="closeSosModal()">CANCELAR</button>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
