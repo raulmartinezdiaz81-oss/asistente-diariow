@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Llamar — Mi Asistente Diario</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-bar">
+    <div class="top-row">
+      <span class="moment-badge" id="momentBadge">Cargando...</span>
+      <div class="size-controls" aria-label="Tamaño de letra">
+        <button type="button" class="size-btn active" data-size="normal" onclick="setFontSize('normal')">A</button>
+        <button type="button" class="size-btn" data-size="lg" onclick="setFontSize('lg')">A+</button>
+        <button type="button" class="size-btn" data-size="xl" onclick="setFontSize('xl')">A++</button>
+      </div>
+    </div>
+    <div class="date-text" id="todayDate">Cargando fecha...</div>
+    <button type="button" class="sos-btn" onclick="openSosModal()">🚨 EMERGENCIAS 112</button>
+  </header>
+
+  <a href="../index.html" class="back-btn">⬅ VOLVER AL MENÚ</a>
+
+  <div id="contactsList"></div>
+  <section class="card-box">
+    <h3 style="margin-top:0;">➕ Añadir Persona</h3>
+    <input id="contactName" class="big-input" type="text" placeholder="Nombre">
+    <input id="contactPhone" class="big-input" type="tel" placeholder="Teléfono">
+    <label style="display:block;font-weight:800;margin-bottom:6px;">Foto (opcional):</label>
+    <input id="contactPhoto" class="big-input" type="file" accept="image/*">
+    <button type="button" class="action-btn btn-blue" onclick="addContact()">💾 GUARDAR CONTACTO</button>
+  </section>
+</div>
+
+<div id="sosModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h2 style="color:#dc2626;margin-top:0;font-size:28px;">🚨 LLAMAR AL 112</h2>
+    <p style="font-size:20px;font-weight:700;">¿Quieres llamar ahora a Emergencias?</p>
+    <a href="tel:112" class="call-link" style="background:#dc2626;font-size:24px;padding:18px;margin-bottom:12px;">📞 SÍ, LLAMAR AL 112</a>
+    <button type="button" class="action-btn btn-gray" onclick="closeSosModal()">CANCELAR</button>
+  </div>
+</div>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>

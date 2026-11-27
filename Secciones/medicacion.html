@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Medicación — Mi Asistente Diario</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-bar">
+    <div class="top-row">
+      <span class="moment-badge" id="momentBadge">Cargando...</span>
+      <div class="size-controls" aria-label="Tamaño de letra">
+        <button type="button" class="size-btn active" data-size="normal" onclick="setFontSize('normal')">A</button>
+        <button type="button" class="size-btn" data-size="lg" onclick="setFontSize('lg')">A+</button>
+        <button type="button" class="size-btn" data-size="xl" onclick="setFontSize('xl')">A++</button>
+      </div>
+    </div>
+    <div class="date-text" id="todayDate">Cargando fecha...</div>
+    <button type="button" class="sos-btn" onclick="openSosModal()">🚨 EMERGENCIAS 112</button>
+  </header>
+
+  <a href="../index.html" class="back-btn">⬅ VOLVER AL MENÚ</a>
+
+  <section class="card-box">
+    <h2 class="sec-heading">💊 Medicación de Hoy</h2>
+    <div id="medsList"></div>
+    <hr style="border:none;border-top:2px solid #e5e7eb;margin:14px 0;">
+    <h3 style="margin-top:0;">➕ Añadir toma diaria</h3>
+    <select id="medMoment" class="big-select">
+      <option value="🌅 Desayuno">🌅 Desayuno</option>
+      <option value="☀️ Comida">☀️ Comida</option>
+      <option value="🌇 Merienda">🌇 Merienda</option>
+      <option value="🌙 Cena / Noche">🌙 Cena / Noche</option>
+    </select>
+    <input id="medName" class="big-input" type="text" placeholder="Nombre de la pastilla o toma">
+    <button type="button" class="action-btn btn-green" onclick="addMed()">➕ AÑADIR TOMA</button>
+  </section>
+  <section class="card-box">
+    <h2 class="sec-heading">🪪 Tarjeta de Salud y Receta</h2>
+    <div id="healthCardSummary" class="health-banner"></div>
+    <button type="button" class="action-btn btn-amber" onclick="speakHealthSummary()">🔊 LEER RECETA Y TARJETA</button>
+    <details open>
+      <summary style="font-weight:900;cursor:pointer;padding:8px 0;">✏️ Editar Tarjeta y Medicación a Sacar</summary>
+      <div style="margin-top:10px;">
+        <input id="hcHolder" class="big-input" type="text" placeholder="Titular">
+        <input id="hcCip" class="big-input" type="text" placeholder="Código CIP / Tarjeta sanitaria">
+        <input id="hcCenter" class="big-input" type="text" placeholder="Centro de salud o farmacia">
+        <input id="hcPickupDate" class="big-input" type="date">
+        <textarea id="hcPickupMeds" class="big-textarea" rows="3" placeholder="Medicación a sacar en farmacia"></textarea>
+        <button type="button" class="action-btn btn-blue" onclick="saveHealthCard()">💾 GUARDAR TARJETA Y RECETA</button>
+      </div>
+    </details>
+  </section>
+</div>
+
+<div id="sosModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h2 style="color:#dc2626;margin-top:0;font-size:28px;">🚨 LLAMAR AL 112</h2>
+    <p style="font-size:20px;font-weight:700;">¿Quieres llamar ahora a Emergencias?</p>
+    <a href="tel:112" class="call-link" style="background:#dc2626;font-size:24px;padding:18px;margin-bottom:12px;">📞 SÍ, LLAMAR AL 112</a>
+    <button type="button" class="action-btn btn-gray" onclick="closeSosModal()">CANCELAR</button>
+  </div>
+</div>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>
