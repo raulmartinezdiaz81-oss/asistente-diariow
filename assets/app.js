@@ -480,54 +480,47 @@ function savePickedOrTypedContact(name, phone, photoData) {
 
 function pickFromPhoneContacts() {
   const hasPickerApi = !!(navigator.contacts && typeof navigator.contacts.select === 'function');
-  const vcfInput = document.getElementById('contactVcfInput');
+  const nameEl = document.getElementById('contactName');
+  const phoneEl = document.getElementById('contactPhone');
 
-  if (hasPickerApi) {
-    setContactStatus('Abriendo agenda del móvil...', false);
-    navigator.contacts.select(['name', 'tel'], { multiple: false })
-      .then(results => {
-        if (!results || !results.length) {
-          setContactStatus('No se eligió ningún contacto de la agenda.', false);
-          return;
-        }
-        const item = results[0];
-        const pickedName = Array.isArray(item.name) ? (item.name[0] || '') : (item.name || '');
-        const pickedTel = Array.isArray(item.tel) ? (item.tel[0] || '') : (item.tel || '');
-        applyPickedContactToForm(pickedName, pickedTel);
-
-        if (pickedName || pickedTel) {
-          const finalName = String(pickedName || 'Contacto').trim();
-          const finalTel = String(pickedTel || '').trim();
-          if (finalTel) {
-            savePickedOrTypedContact(finalName, finalTel, '');
-            const nameEl = document.getElementById('contactName');
-            const phoneEl = document.getElementById('contactPhone');
-            if (nameEl) nameEl.value = '';
-            if (phoneEl) phoneEl.value = '';
-            setContactStatus('✓ Contacto "' + finalName + '" elegido de la agenda y guardado.', false);
-          } else {
-            setContactStatus('✓ Nombre cargado. Escribe o revisa el teléfono y pulsa GUARDAR CONTACTO.', false);
-          }
-        } else {
-          setContactStatus('El contacto elegido no traía nombre ni teléfono.', true);
-        }
-      })
-      .catch(() => {
-        if (vcfInput) {
-          setContactStatus('El navegador no abrió el selector directo; elige un archivo de contacto (.vcf) o escríbelo abajo.', true);
-          vcfInput.click();
-        } else {
-          setContactStatus('Este navegador no permite abrir la agenda directamente; escribe nombre y teléfono abajo.', true);
-        }
-      });
-  } else {
-    if (vcfInput) {
-      setContactStatus('Este navegador no abre la agenda en directo: puedes seleccionar una tarjeta/archivo de contacto (.vcf) o escribirlo abajo.', true);
-      vcfInput.click();
-    } else {
-      setContactStatus('Escribe nombre y teléfono abajo y pulsa GUARDAR CONTACTO.', true);
-    }
+  if (!hasPickerApi) {
+    setContactStatus(
+      'Este navegador o vista no permite abrir la agenda del móvil directamente. Escribe el nombre y el teléfono abajo (y añade foto si quieres) y pulsa GUARDAR CONTACTO.',
+      true
+    );
+    if (nameEl && !nameEl.value.trim()) nameEl.focus();
+    else if (phoneEl && !phoneEl.value.trim()) phoneEl.focus();
+    return;
   }
+
+  setContactStatus('Abriendo agenda del móvil...', false);
+  navigator.contacts.select(['name', 'tel'], { multiple: false })
+    .then(results => {
+      if (!results || !results.length) {
+        setContactStatus('No se seleccionó ningún contacto de la agenda.', false);
+        return;
+      }
+      const item = results[0];
+      const pickedName = Array.isArray(item.name) ? (item.name[0] || '') : (item.name || '');
+      const pickedTel = Array.isArray(item.tel) ? (item.tel[0] || '') : (item.tel || '');
+      applyPickedContactToForm(pickedName, pickedTel);
+
+      if (pickedName || pickedTel) {
+        setContactStatus(
+          '✓ Datos cargados desde la agenda. Revisa o añade foto si quieres y pulsa GUARDAR CONTACTO.',
+          false
+        );
+      } else {
+        setContactStatus('El contacto seleccionado no traía nombre ni teléfono. Rellénalo abajo y pulsa GUARDAR CONTACTO.', true);
+      }
+    })
+    .catch(() => {
+      setContactStatus(
+        'No se pudo abrir la agenda directa desde aquí. Escribe el nombre y el número abajo y pulsa GUARDAR CONTACTO.',
+        true
+      );
+      if (nameEl && !nameEl.value.trim()) nameEl.focus();
+    });
 }
 
 function importContactVcf(event) {
