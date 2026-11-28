@@ -536,133 +536,6 @@ function importContactVcf(event) {
   const reader = new FileReader();
   reader.onload = (ev) => {
     const raw = String(ev.target.result || '');
-    ciguradas.</p>'; return; }
-  box.innerHTML = state.meds.map(m => `
-    <div class="med-item ${m.taken ? 'taken' : ''}">
-      <div>
-        <div style="font-size:15px;font-weight:800;color:#4b5563;">${escapeHtml(m.moment)}</div>
-        <div style="font-weight:900;font-size:calc(19px * var(--scale));">${escapeHtml(m.name)}</div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:6px;">
-        <button type="button" class="med-check-btn" style="background:${m.taken ? '#15803d' : '#e5e7eb'};color:${m.taken ? '#fff' : '#111827'};" onclick="toggleMed(${m.id})">
-          ${m.taken ? '✅ TOMADA' : '⬜ MARCAR'}
-        </button>
-        <button type="button" style="border:none;background:transparent;color:#dc2626;font-weight:800;cursor:pointer;" onclick="deleteMed(${m.id})">Quitar</button>
-      </div>
-    </div>
-  `).join('');
-}
-
-/* NOTAS */
-function selectNoteColor(color, btn) {
-  state.selectedColor = color;
-  document.querySelectorAll('.color-chip').forEach(c => c.classList.remove('selected'));
-  btn.classList.add('selected');
-  saveState();
-}
-function addNote() {
-  const inp = document.getElementById('noteInput');
-  const txt = inp.value.trim();
-  if (!txt) return;
-  state.notes.unshift({ id: Date.now(), text: txt, color: state.selectedColor || '#fef08a', done: false });
-  inp.value = '';
-  saveState();
-  renderNotes();
-}
-function speakNoteById(id) {
-  const n = state.notes.find(x => x.id === id);
-  if (n) speakText(n.text);
-}
-function toggleNote(id) {
-  state.notes = state.notes.map(x => x.id === id ? { ...x, done: !x.done } : x);
-  saveState();
-  renderNotes();
-}
-function deleteNote(id) {
-  state.notes = state.notes.filter(x => x.id !== id);
-  saveState();
-  renderNotes();
-}
-function renderNotes() {
-  const box = document.getElementById('notesList');
-  if (!box) return;
-  if (!state.notes.length) { box.innerHTML = '<div class="card-box">No hay notas guardadas.</div>'; return; }
-  box.innerHTML = state.notes.map(n => `
-    <div class="postit ${n.done ? 'done' : ''}" style="background:${n.color};">
-      <p class="postit-text">${escapeHtml(n.text)}</p>
-      <div class="postit-actions">
-        <button type="button" class="mini-btn" style="background:#1d4ed8;color:#fff;" onclick="speakNoteById(${n.id})">🔊 OÍR</button>
-        <button type="button" class="mini-btn" style="background:#15803d;color:#fff;" onclick="toggleNote(${n.id})">${n.done ? '↩️ ABRIR' : '✅ HECHO'}</button>
-        <button type="button" class="mini-btn" style="background:#dc2626;color:#fff;" onclick="deleteNote(${n.id})">🗑️ BORRAR</button>
-      </div>
-    </div>
-  `).join('');
-}
-function startDictation() {
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const status = document.getElementById('dictateStatus');
-  if (!SpeechRec) { status.textContent = 'El dictado por voz requiere Chrome o Edge con micrófono permitido.'; return; }
-  const rec = new SpeechRec();
-  rec.lang = 'es-ES';
-  status.textContent = '🎙️ Escuchando... habla ahora.';
-  rec.onresult = (e) => {
-    const inp = document.getElementById('noteInput');
-    inp.value = (inp.value ? inp.value + ' ' : '') + e.results[0][0].transcript;
-    status.textContent = '✅ Texto dictado. Pulsa GUARDAR NOTA.';
-  };
-  rec.onerror = () => { status.textContent = 'Revisa el permiso del micrófono.'; };
-  rec.start();
-}
-
-/* CONTACTOS / SECCION TELEFONO */
-function sanitizePhoneForTel(phone) {
-  return String(phone || '').replace(/[^\d+]/g, '');
-}
-
-function setContactStatus(msg, isError) {
-  const el = document.getElementById('contactSaveStatus');
-  if (!el) return;
-  el.textContent = msg || '';
-  el.style.color = isError ? '#dc2626' : '#15803d';
-}
-
-function pickFromPhoneContacts() {
-  const canUsePicker = !!(navigator.contacts && typeof navigator.contacts.select === 'function');
-  if (canUsePicker) {
-    setContactStatus('Abriendo agenda del móvil...', false);
-    navigator.contacts.select(['name', 'tel'], { multiple: false })
-      .then(results => {
-        if (!results || !results.length) {
-          setContactStatus('No se seleccionó ningún contacto.', false);
-          return;
-        }
-        const item = results[0];
-        const pickedName = Array.isArray(item.name) ? (item.name[0] || '') : (item.name || '');
-        const pickedTel = Array.isArray(item.tel) ? (item.tel[0] || '') : (item.tel || '');
-        const nameEl = document.getElementById('contactName');
-        const phoneEl = document.getElementById('contactPhone');
-        if (nameEl && pickedName) nameEl.value = String(pickedName).trim();
-        if (phoneEl && pickedTel) phoneEl.value = String(pickedTel).trim();
-        setContactStatus('✓ Datos cargados desde la agenda. Pulsa GUARDAR CONTACTO.', false);
-      })
-      .catch(() => {
-        const vcfInput = document.getElementById('contactVcfInput');
-        if (vcfInput) vcfInput.click();
-        else setContactStatus('El navegador bloqueó el selector; usa el botón de tarjeta/archivo .vcf o escribe el número.', true);
-      });
-  } else {
-    const vcfInput = document.getElementById('contactVcfInput');
-    if (vcfInput) vcfInput.click();
-    else setContactStatus('Este navegador no abre la agenda directamente; escribe nombre y teléfono o importa un .vcf.', true);
-  }
-}
-
-function importContactVcf(event) {
-  const file = event && event.target && event.target.files ? event.target.files[0] : null;
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    const raw = String(ev.target.result || '');
     const lines = raw.split(/\r?\n/);
     let foundName = '';
     let foundTel = '';
@@ -674,19 +547,23 @@ function importContactVcf(event) {
         foundTel = line.replace(/^TEL[^:]*:/i, '').trim();
       }
     }
-    if (foundName) {
+    applyPickedContactToForm(foundName, foundTel);
+    if (foundName && foundTel) {
+      savePickedOrTypedContact(foundName, foundTel, '');
       const nameEl = document.getElementById('contactName');
-      if (nameEl) nameEl.value = foundName;
-    }
-    if (foundTel) {
       const phoneEl = document.getElementById('contactPhone');
-      if (phoneEl) phoneEl.value = foundTel;
-    }
-    if (foundName || foundTel) {
-      setContactStatus('✓ Contacto importado. Pulsa GUARDAR CONTACTO para dejarlo fijo.', false);
+      if (nameEl) nameEl.value = '';
+      if (phoneEl) phoneEl.value = '';
+      setContactStatus('✓ Contacto "' + foundName + '" importado y guardado.', false);
+    } else if (foundName || foundTel) {
+      setContactStatus('✓ Datos cargados. Completa lo que falte y pulsa GUARDAR CONTACTO.', false);
     } else {
-      setContactStatus('No se encontró nombre o teléfono en el archivo.', true);
+      setContactStatus('No se pudo leer el teléfono del archivo. Escríbelo abajo.', true);
     }
+    event.target.value = '';
+  };
+  reader.onerror = () => {
+    setContactStatus('No se pudo leer el archivo seleccionado.', true);
     event.target.value = '';
   };
   reader.readAsText(file);
@@ -696,34 +573,24 @@ function addContact() {
   const nameEl = document.getElementById('contactName');
   const phoneEl = document.getElementById('contactPhone');
   const fileInput = document.getElementById('contactPhoto');
-  if (!nameEl || !phoneEl) return;
-  const name = nameEl.value.trim();
-  const phone = phoneEl.value.trim();
-  if (!name) {
-    setContactStatus('Escribe un nombre para guardar el contacto.', true);
-    nameEl.focus();
-    return;
-  }
-  if (!phone) {
-    setContactStatus('Escribe o elige un número de teléfono.', true);
-    phoneEl.focus();
-    return;
-  }
-  if (!Array.isArray(state.contacts)) state.contacts = [];
+  const name = nameEl ? nameEl.value.trim() : '';
+  const phone = phoneEl ? phoneEl.value.trim() : '';
 
-  const commitContact = (photoData) => {
-    state.contacts.push({
-      id: Date.now() + Math.floor(Math.random() * 1000),
-      name,
-      phone,
-      photo: photoData || ''
-    });
-    nameEl.value = '';
-    phoneEl.value = '';
+  if (!name && !phone) {
+    setContactStatus('Escribe al menos un nombre o un número de teléfono para guardar.', true);
+    if (nameEl) nameEl.focus();
+    return;
+  }
+
+  const finalName = name || ('Contacto ' + phone);
+  const finalPhone = phone || '';
+
+  const finishSave = (photoData) => {
+    savePickedOrTypedContact(finalName, finalPhone, photoData || '');
+    if (nameEl) nameEl.value = '';
+    if (phoneEl) phoneEl.value = '';
     if (fileInput) fileInput.value = '';
-    saveState();
-    renderContacts();
-    setContactStatus('✓ Contacto "' + name + '" guardado.', false);
+    setContactStatus('✓ Guardado: ' + finalName + (finalPhone ? ' (' + finalPhone + ')' : ''), false);
   };
 
   if (fileInput && fileInput.files && fileInput.files[0]) {
@@ -732,17 +599,18 @@ function addContact() {
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        canvas.width = 160; canvas.height = 160;
+        canvas.width = 160;
+        canvas.height = 160;
         canvas.getContext('2d').drawImage(img, 0, 0, 160, 160);
-        commitContact(canvas.toDataURL('image/jpeg', 0.75));
+        finishSave(canvas.toDataURL('image/jpeg', 0.75));
       };
-      img.onerror = () => commitContact('');
+      img.onerror = () => finishSave('');
       img.src = ev.target.result;
     };
-    reader.onerror = () => commitContact('');
+    reader.onerror = () => finishSave('');
     reader.readAsDataURL(fileInput.files[0]);
   } else {
-    commitContact('');
+    finishSave('');
   }
 }
 
@@ -763,16 +631,18 @@ function renderContacts() {
   box.innerHTML = list.map(c => {
     const safeName = escapeHtml(c.name || 'Contacto');
     const safePhone = escapeHtml(c.phone || '');
-    const telHref = 'tel:' + sanitizePhoneForTel(c.phone || '');
+    const cleanNum = sanitizePhoneForTel(c.phone || '');
+    const telHref = cleanNum ? ('tel:' + cleanNum) : 'tel:';
+    const initials = escapeHtml((c.name || 'C').trim().slice(0, 2).toUpperCase());
     const avatar = c.photo
       ? `<img src="${c.photo}" alt="${safeName}" class="contact-avatar">`
-      : `<div class="contact-avatar">${escapeHtml((c.name || 'C').slice(0,2).toUpperCase())}</div>`;
+      : `<div class="contact-avatar">${initials}</div>`;
     return `
       <div class="contact-card">
         ${avatar}
         <div style="flex:1;">
           <div style="font-weight:900;font-size:calc(20px * var(--scale));">${safeName}</div>
-          <div style="color:#4b5563;font-weight:800;">${safePhone}</div>
+          <div style="color:#4b5563;font-weight:800;">${safePhone || 'Sin número'}</div>
           <a class="call-link" href="${telHref}">📞 LLAMAR AHORA</a>
           <button type="button" style="margin-top:8px;border:none;background:transparent;color:#dc2626;font-weight:800;cursor:pointer;" onclick="deleteContact(${c.id})">Eliminar contacto</button>
         </div>
@@ -783,162 +653,31 @@ function renderContacts() {
 
 /* URGENCIAS (EDITABLES DIRECTAMENTE + ORIGEN ALICANTE) */
 function addUrg() {
-  const kind = document.getElementById('urgKind').value;
-  const name = document.getElementById('urgName').value.trim();
-  const phone = document.getElementById('urgPhone').value.trim();
+  const kindEl = document.getElementById('urgKind');
+  const nameEl = document.getElementById('urgName');
+  const phoneEl = document.getElementById('urgPhone');
+  if (!phoneEl) return;
+  const kind = kindEl ? kindEl.value : '📞 Otro servicio';
+  const name = nameEl ? nameEl.value.trim() : '';
+  const phone = phoneEl.value.trim();
   if (!phone) return;
-  state.urgencias.push({ id: Date.now(), kind, name: name || kind, phone });
-  document.getElementById('urgName').value = '';
-  dociguradas.</p>'; return; }
-  box.innerHTML = state.meds.map(m => `
-    <div class="med-item ${m.taken ? 'taken' : ''}">
-      <div>
-        <div style="font-size:15px;font-weight:800;color:#4b5563;">${escapeHtml(m.moment)}</div>
-        <div style="font-weight:900;font-size:calc(19px * var(--scale));">${escapeHtml(m.name)}</div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:6px;">
-        <button type="button" class="med-check-btn" style="background:${m.taken ? '#15803d' : '#e5e7eb'};color:${m.taken ? '#fff' : '#111827'};" onclick="toggleMed(${m.id})">
-          ${m.taken ? '✅ TOMADA' : '⬜ MARCAR'}
-        </button>
-        <button type="button" style="border:none;background:transparent;color:#dc2626;font-weight:800;cursor:pointer;" onclick="deleteMed(${m.id})">Quitar</button>
-      </div>
-    </div>
-  `).join('');
-}
-
-/* NOTAS */
-function selectNoteColor(color, btn) {
-  state.selectedColor = color;
-  document.querySelectorAll('.color-chip').forEach(c => c.classList.remove('selected'));
-  btn.classList.add('selected');
-  saveState();
-}
-function addNote() {
-  const inp = document.getElementById('noteInput');
-  const txt = inp.value.trim();
-  if (!txt) return;
-  state.notes.unshift({ id: Date.now(), text: txt, color: state.selectedColor || '#fef08a', done: false });
-  inp.value = '';
-  saveState();
-  renderNotes();
-}
-function speakNoteById(id) {
-  const n = state.notes.find(x => x.id === id);
-  if (n) speakText(n.text);
-}
-function toggleNote(id) {
-  state.notes = state.notes.map(x => x.id === id ? { ...x, done: !x.done } : x);
-  saveState();
-  renderNotes();
-}
-function deleteNote(id) {
-  state.notes = state.notes.filter(x => x.id !== id);
-  saveState();
-  renderNotes();
-}
-function renderNotes() {
-  const box = document.getElementById('notesList');
-  if (!box) return;
-  if (!state.notes.length) { box.innerHTML = '<div class="card-box">No hay notas guardadas.</div>'; return; }
-  box.innerHTML = state.notes.map(n => `
-    <div class="postit ${n.done ? 'done' : ''}" style="background:${n.color};">
-      <p class="postit-text">${escapeHtml(n.text)}</p>
-      <div class="postit-actions">
-        <button type="button" class="mini-btn" style="background:#1d4ed8;color:#fff;" onclick="speakNoteById(${n.id})">🔊 OÍR</button>
-        <button type="button" class="mini-btn" style="background:#15803d;color:#fff;" onclick="toggleNote(${n.id})">${n.done ? '↩️ ABRIR' : '✅ HECHO'}</button>
-        <button type="button" class="mini-btn" style="background:#dc2626;color:#fff;" onclick="deleteNote(${n.id})">🗑️ BORRAR</button>
-      </div>
-    </div>
-  `).join('');
-}
-function startDictation() {
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const status = document.getElementById('dictateStatus');
-  if (!SpeechRec) { status.textContent = 'El dictado por voz requiere Chrome o Edge con micrófono permitido.'; return; }
-  const rec = new SpeechRec();
-  rec.lang = 'es-ES';
-  status.textContent = '🎙️ Escuchando... habla ahora.';
-  rec.onresult = (e) => {
-    const inp = document.getElementById('noteInput');
-    inp.value = (inp.value ? inp.value + ' ' : '') + e.results[0][0].transcript;
-    status.textContent = '✅ Texto dictado. Pulsa GUARDAR NOTA.';
-  };
-  rec.onerror = () => { status.textContent = 'Revisa el permiso del micrófono.'; };
-  rec.start();
-}
-
-/* CONTACTOS */
-function addContact() {
-  const name = document.getElementById('contactName').value.trim();
-  const phone = document.getElementById('contactPhone').value.trim();
-  const fileInput = document.getElementById('contactPhoto');
-  if (!name || !phone) return;
-  const finishSave = (photoData) => {
-    state.contacts.push({ id: Date.now(), name, phone, photo: photoData || '' });
-    document.getElementById('contactName').value = '';
-    document.getElementById('contactPhone').value = '';
-    fileInput.value = '';
-    saveState();
-    renderContacts();
-  };
-  if (fileInput.files && fileInput.files[0]) {
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = 160; canvas.height = 160;
-        canvas.getContext('2d').drawImage(img, 0, 0, 160, 160);
-        finishSave(canvas.toDataURL('image/jpeg', 0.75));
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(fileInput.files[0]);
-  } else finishSave('');
-}
-function deleteContact(id) {
-  state.contacts = state.contacts.filter(c => c.id !== id);
-  saveState();
-  renderContacts();
-}
-function renderContacts() {
-  const box = document.getElementById('contactsList');
-  if (!box) return;
-  box.innerHTML = state.contacts.map(c => {
-    const avatar = c.photo
-      ? `<img src="${c.photo}" alt="${escapeHtml(c.name)}" class="contact-avatar">`
-      : `<div class="contact-avatar">${escapeHtml(c.name.slice(0,2).toUpperCase())}</div>`;
-    return `
-      <div class="contact-card">
-        ${avatar}
-        <div style="flex:1;">
-          <div style="font-weight:900;font-size:calc(20px * var(--scale));">${escapeHtml(c.name)}</div>
-          <div style="color:#4b5563;font-weight:700;">${escapeHtml(c.phone)}</div>
-          <a class="call-link" href="tel:${encodeURIComponent(c.phone)}">📞 LLAMAR AHORA</a>
-          <button type="button" style="margin-top:8px;border:none;background:transparent;color:#dc2626;font-weight:800;cursor:pointer;" onclick="deleteContact(${c.id})">Eliminar contacto</button>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-/* URGENCIAS (EDITABLES DIRECTAMENTE + ORIGEN ALICANTE) */
-function addUrg() {
-  const kind = document.getElementById('urgKind').value;
-  const name = document.getElementById('urgName').value.trim();
-  const phone = document.getElementById('urgPhone').value.trim();
-  if (!phone) return;
-  state.urgencias.push({ id: Date.now(), kind, name: name || kind, phone });
-  document.getElementById('urgName').value = '';
-  document.getElementById('urgPhone').value = '';
+  if (!Array.isArray(state.urgencias)) state.urgencias = [];
+  state.urgencias.push({
+    id: Date.now() + Math.floor(Math.random() * 1000),
+    kind,
+    name: name || kind,
+    phone
+  });
+  if (nameEl) nameEl.value = '';
+  phoneEl.value = '';
   saveState();
   renderUrg();
 }
 function updateUrgDirect(id, field, value, refreshVisuals) {
   const cleanVal = field === 'phone' ? value.trim() : value;
-  state.urgencias = state.urgencias.map(u => {
+  state.urgencias = (state.urgencias || []).map(u => {
     if (u.id !== id) return u;
-    const updated = { ...u, [field]: cleanVal };
+    const updated = Object.assign({}, u, { [field]: cleanVal });
     if (field === 'name' && !cleanVal.trim()) {
       updated.name = updated.kind;
     }
@@ -954,11 +693,11 @@ function updateUrgDirect(id, field, value, refreshVisuals) {
   if (refreshVisuals) {
     renderUrg();
   } else {
-    const item = state.urgencias.find(x => x.id === id);
+    const item = (state.urgencias || []).find(x => x.id === id);
     const linkEl = document.getElementById('urgCallLink-' + id);
     if (item && linkEl) {
       const displayPhone = item.phone || '—';
-      linkEl.href = 'tel:' + encodeURIComponent(item.phone || '');
+      linkEl.href = 'tel:' + sanitizeTel(item.phone || '');
       linkEl.textContent = '📞 LLAMAR AL ' + displayPhone;
     }
   }
@@ -974,14 +713,15 @@ function clearAllUrg() {
   renderUrg();
 }
 function deleteUrg(id) {
-  state.urgencias = state.urgencias.filter(u => u.id !== id);
+  state.urgencias = (state.urgencias || []).filter(u => u.id !== id);
   saveState();
   renderUrg();
 }
 function renderUrg() {
   const box = document.getElementById('urgList');
   if (!box) return;
-  if (!state.urgencias.length) {
+  const list = Array.isArray(state.urgencias) ? state.urgencias : [];
+  if (!list.length) {
     box.innerHTML = '<div class="card-box" style="text-align:center;font-weight:700;color:#4b5563;">No hay teléfonos en la lista. Añade uno abajo o pulsa restaurar los de Alicante.</div>';
     return;
   }
@@ -995,11 +735,12 @@ function renderUrg() {
     '🛡️ Guardia Civil',
     '📞 Otro servicio'
   ];
-  box.innerHTML = state.urgencias.map(u => {
+  box.innerHTML = list.map(u => {
     const picto = (u.kind || '📞').split(' ')[0];
     const opts = kinds.map(k =>
       `<option value="${escapeHtml(k)}" ${k === u.kind ? 'selected' : ''}>${escapeHtml(k)}</option>`
     ).join('');
+    const telHref = 'tel:' + sanitizeTel(u.phone || '');
     return `
       <div class="urg-card">
         <div class="urg-picto">${escapeHtml(picto)}</div>
@@ -1013,7 +754,7 @@ function renderUrg() {
             <span id="urgStatus-${u.id}" class="urg-saved-tag"></span>
             <button type="button" style="border:none;background:transparent;color:#dc2626;font-weight:800;cursor:pointer;padding:0;" onclick="deleteUrg(${u.id})">Quitar</button>
           </div>
-          <a id="urgCallLink-${u.id}" class="call-link" style="background:#dc2626;" href="tel:${encodeURIComponent(u.phone)}">📞 LLAMAR AL ${escapeHtml(u.phone || '—')}</a>
+          <a id="urgCallLink-${u.id}" class="call-link" style="background:#dc2626;" href="${telHref}">📞 LLAMAR AL ${escapeHtml(u.phone || '—')}</a>
         </div>
       </div>
     `;
@@ -1317,29 +1058,40 @@ function importData(e) {
 }
 
 /* INICIO AUTOMATICO */
-loadState();
-updateHeader();
-applyFontSizeUI();
-if ('speechSynthesis' in window) {
-  window.speechSynthesis.getVoices();
-  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-}
-renderAgenda();
-renderHealthCard();
-renderMeds();
-renderNotes();
-renderContacts();
-renderUrg();
-if (document.getElementById('weatherDisplay')) {
-  if (state.lastWeatherText) {
-    document.getElementById('weatherDisplay').innerHTML = `<div>${escapeHtml(state.lastWeatherText)}</div>`;
-  } else {
-    loadWeather();
+function bootApp() {
+  loadState();
+  updateHeader();
+  applyFontSizeUI();
+  updateSaveBadges();
+  if ('speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    } catch (e) {}
   }
+  renderAgenda();
+  renderHealthCard();
+  renderMeds();
+  renderNotes();
+  renderContacts();
+  renderUrg();
+  if (document.getElementById('weatherDisplay')) {
+    if (state.lastWeatherText) {
+      document.getElementById('weatherDisplay').innerHTML = `<div>${escapeHtml(state.lastWeatherText)}</div>`;
+    } else {
+      loadWeather();
+    }
+  }
+  renderTableButtons();
+  renderTableContent();
+  initMemoryGame();
+  setupGamesTableRound();
+  setupOddOneOut();
+  renderAddress();
 }
-renderTableButtons();
-renderTableContent();
-initMemoryGame();
-setupGamesTableRound();
-setupOddOneOut();
-renderAddress();
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootApp);
+} else {
+  bootApp();
+}
