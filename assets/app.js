@@ -15,19 +15,31 @@ const DEFAULT_URGENCIAS = [
   { id: 113, kind: '🚑 Emergencias Sanitarias', name: 'Emergencias Sanitarias / Protección Civil', phone: '965928925' }
 ];
 
+const DEFAULT_AGENDA = [
+  { id: 1, title: 'Paseo tranquilo por la mañana', date: '', time: '10:30', place: 'Parque / Paseo', done: false }
+];
+
+const DEFAULT_NOTES = [
+  { id: 1, text: 'Beber un vaso de agua por la mañana.', color: '#fef08a', done: false }
+];
+
+const DEFAULT_MEDS = [
+  { id: 1, moment: '🌅 Desayuno', name: 'Pastilla del desayuno', taken: false }
+];
+
+const DEFAULT_CONTACTS = [
+  { id: 1, name: 'Raúl (Hijo)', phone: '600000000', photo: '' }
+];
+
+const memoryStore = {};
+
 let state = {
   fontSize: 'normal',
   selectedColor: '#fef08a',
-  agenda: [
-    { id: 1, title: 'Paseo tranquilo por la mañana', date: '', time: '10:30', place: 'Parque / Paseo', done: false }
-  ],
-  notes: [
-    { id: 1, text: 'Beber un vaso de agua por la mañana.', color: '#fef08a', done: false }
-  ],
+  agenda: DEFAULT_AGENDA.slice(),
+  notes: DEFAULT_NOTES.slice(),
   medsDate: '',
-  meds: [
-    { id: 1, moment: '🌅 Desayuno', name: 'Pastilla del desayuno', taken: false }
-  ],
+  meds: DEFAULT_MEDS.slice(),
   healthCard: {
     holder: '',
     cip: '',
@@ -35,45 +47,105 @@ let state = {
     pickupDate: '',
     pickupMedications: ''
   },
-  contacts: [
-    { id: 1, name: 'Raúl (Hijo)', phone: '600000000', photo: '' }
-  ],
+  contacts: DEFAULT_CONTACTS.slice(),
   urgencias: DEFAULT_URGENCIAS.slice(),
   address: 'Alicante, España',
   lastWeatherText: ''
 };
 
-function getAssetPrefix() {
-  return window.location.pathname.toLowerCase().includes('/secciones/') ? '../' : '';
+let lastSaveInfo = 'Listo';
+
+function sanitizeTel(phone) {
+  return String(phone || '').replace(/[^\d+]/g, '');
+}
+
+function getLocalStorageSafe() {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const testKey = '__ad_test__';
+      window.localStorage.setItem(testKey, '1');
+      window.localStorage.removeItem(testKey);
+      return window.localStorage;
+    }
+  } catch (e) {}
+  return null;
 }
 
 function loadState() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved) {
-      state = Object.assign({}, state, saved);
-      state.healthCard = Object.assign({
-        holder: '', cip: '', center: '', pickupDate: '', pickupMedications: ''
-      }, saved.healthCard || {});
-      if (!Array.isArray(saved.urgencias)) {
-        state.urgencias = DEFAULT_URGENCIAS.slice();
+  let raw = null;
+  const ls = getLocalStorageSafe();
+  if (ls) {
+    try {
+      raw = ls.getItem(STORAGE_KEY);
+    } catch (e) {}
+  }
+  if (!raw && memoryStore[STORAGE_KEY]) {
+    raw = memoryStore[STORAGE_KEY];
+  }
+  if (!raw && typeof window !== 'undefined' && window.name && window.name.indexOf('AD_STATE:') === 0) {
+    raw = window.name.slice('AD_STATE:'.length);
+  }
+
+  if (raw) {
+    try {
+      const saved = JSON.parse(raw);
+      if (saved && typeof saved === 'object') {
+        state = Object.assign({}, state, saved);
+        state.healthCard = Object.assign({
+          holder: '', cip: '', center: '', pickupDate: '', pickupMedications: ''
+        }, saved.healthCard || {});
       }
-      if (!Array.isArray(saved.agenda)) {
-        state.agenda = state.agenda || [];
-      }
-    }
-  } catch (e) {}
+    } catch (e) {}
+  }
+
+  state.agenda = Array.isArray(state.agenda) ? state.agenda : DEFAULT_AGENDA.slice();
+  state.notes = Array.isArray(state.notes) ? state.notes : DEFAULT_NOTES.slice();
+  state.meds = Array.isArray(state.meds) ? state.meds : DEFAULT_MEDS.slice();
+  state.contacts = Array.isArray(state.contacts) ? state.contacts : DEFAULT_CONTACTS.slice();
+  state.urgencias = Array.isArray(state.urgencias) ? state.urgencias : DEFAULT_URGENCIAS.slice();
 
   const todayStr = new Date().toISOString().slice(0, 10);
   if (state.medsDate !== todayStr) {
     state.medsDate = todayStr;
-    state.meds = (state.meds || []).map(m => ({ ...m, taken: false }));
+    state.meds = state.meds.map(m => Object.assign({}, m, { taken: false }));
     saveState();
   }
 }
 
 function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  let serialized = '';
+  try {
+    serialized = JSON.stringify(state);
+  } catch (e) {
+    lastSaveInfo = '⚠️ Error al preparar datos';
+    return false;
+  }
+  memoryStore[STORAGE_KEY] = serialized;
+  try {
+    if (typeof window !== 'undefined') {
+      window.name = 'AD_STATE:' + serialized;
+    }
+  } catch (e) {}
+
+  const ls = getLocalStorageSafe();
+  if (ls) {
+    try {
+      ls.setItem(STORAGE_KEY, serialized);
+      const nowTime = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      lastSaveInfo = '✓ Guardado (' + nowTime + ')';
+      updateSaveBadges();
+      return true;
+    } catch (e) {}
+  }
+  lastSaveInfo = '✓ Guardado en memoria de sesión (abre en navegador normal para guardar permanente)';
+  updateSaveBadges();
+  return true;
+}
+
+function updateSaveBadges() {
+  document.querySelectorAll('[data-save-status]').forEach(el => {
+    el.textContent = lastSaveInfo;
+  });
 }
 
 function updateHeader() {
@@ -134,12 +206,19 @@ function speakText(text) {
 }
 
 function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, s => ({
+  return String(str === null || str === undefined ? '' : str).replace(/[&<>"']/g, s => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[s]));
 }
 
 /* AGENDA */
+function setAgendaStatus(msg, isError) {
+  const el = document.getElementById('agendaSaveStatus');
+  if (!el) return;
+  el.textContent = msg || '';
+  el.style.color = isError ? '#dc2626' : '#15803d';
+}
+
 function addAgendaItem() {
   const titleEl = document.getElementById('agendaTitle');
   const dateEl = document.getElementById('agendaDate');
@@ -147,9 +226,14 @@ function addAgendaItem() {
   const placeEl = document.getElementById('agendaPlace');
   if (!titleEl) return;
   const title = titleEl.value.trim();
-  if (!title) return;
+  if (!title) {
+    setAgendaStatus('Escribe qué cita o plan quieres apuntar.', true);
+    titleEl.focus();
+    return;
+  }
+  if (!Array.isArray(state.agenda)) state.agenda = [];
   state.agenda.unshift({
-    id: Date.now(),
+    id: Date.now() + Math.floor(Math.random() * 1000),
     title,
     date: dateEl ? dateEl.value : '',
     time: timeEl ? timeEl.value : '',
@@ -162,25 +246,30 @@ function addAgendaItem() {
   if (placeEl) placeEl.value = '';
   saveState();
   renderAgenda();
+  setAgendaStatus('✓ Guardado en la agenda: "' + title + '".', false);
 }
+
 function toggleAgendaItem(id) {
-  state.agenda = state.agenda.map(a => a.id === id ? { ...a, done: !a.done } : a);
+  state.agenda = (state.agenda || []).map(a => a.id === id ? Object.assign({}, a, { done: !a.done }) : a);
   saveState();
   renderAgenda();
 }
+
 function deleteAgendaItem(id) {
-  state.agenda = state.agenda.filter(a => a.id !== id);
+  state.agenda = (state.agenda || []).filter(a => a.id !== id);
   saveState();
   renderAgenda();
 }
+
 function renderAgenda() {
   const box = document.getElementById('agendaList');
   if (!box) return;
-  if (!state.agenda.length) {
+  const list = Array.isArray(state.agenda) ? state.agenda : [];
+  if (!list.length) {
     box.innerHTML = '<div class="card-box">No hay eventos o citas en la agenda.</div>';
     return;
   }
-  box.innerHTML = state.agenda.map(a => {
+  box.innerHTML = list.map(a => {
     const meta = [
       a.date ? '📅 ' + a.date : '',
       a.time ? '⏰ ' + a.time : '',
@@ -204,15 +293,19 @@ function renderHealthCard() {
   const summaryEl = document.getElementById('healthCardSummary');
   if (!summaryEl) return;
   const hc = state.healthCard || {};
-  document.getElementById('hcHolder').value = hc.holder || '';
-  document.getElementById('hcCip').value = hc.cip || '';
-  document.getElementById('hcCenter').value = hc.center || '';
-  document.getElementById('hcPickupDate').value = hc.pickupDate || '';
-  document.getElementById('hcPickupMeds').value = hc.pickupMedications || '';
+  const holderEl = document.getElementById('hcHolder');
+  const cipEl = document.getElementById('hcCip');
+  const centerEl = document.getElementById('hcCenter');
+  const dateEl = document.getElementById('hcPickupDate');
+  const medsEl = document.getElementById('hcPickupMeds');
+  if (holderEl) holderEl.value = hc.holder || '';
+  if (cipEl) cipEl.value = hc.cip || '';
+  if (centerEl) centerEl.value = hc.center || '';
+  if (dateEl) dateEl.value = hc.pickupDate || '';
+  if (medsEl) medsEl.value = hc.pickupMedications || '';
 
   const medsList = (hc.pickupMedications || '')
-    .split(/[
-,]+/)
+    .split(/[\n,]+/)
     .map(s => s.trim())
     .filter(Boolean);
 
@@ -259,7 +352,7 @@ function addMed() {
   renderMeds();
 }
 function toggleMed(id) {
-  state.meds = state.meds.map(m => m.id === id ? { ...m, taken: !m.taken } : m);
+  state.meds = state.meds.map(m => m.id === id ? Object.assign({}, m, { taken: !m.taken }) : m);
   saveState();
   renderMeds();
 }
@@ -272,6 +365,178 @@ function renderMeds() {
   const box = document.getElementById('medsList');
   if (!box) return;
   if (!state.meds.length) { box.innerHTML = '<p>No hay tomas configuradas.</p>'; return; }
+  box.innerHTML = state.meds.map(m => `
+    <div class="med-item ${m.taken ? 'taken' : ''}">
+      <div>
+        <div style="font-size:15px;font-weight:800;color:#4b5563;">${escapeHtml(m.moment)}</div>
+        <div style="font-weight:900;font-size:calc(19px * var(--scale));">${escapeHtml(m.name)}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <button type="button" class="med-check-btn" style="background:${m.taken ? '#15803d' : '#e5e7eb'};color:${m.taken ? '#fff' : '#111827'};" onclick="toggleMed(${m.id})">
+          ${m.taken ? '✅ TOMADA' : '⬜ MARCAR'}
+        </button>
+        <button type="button" style="border:none;background:transparent;color:#dc2626;font-weight:800;cursor:pointer;" onclick="deleteMed(${m.id})">Quitar</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* NOTAS */
+function selectNoteColor(color, btn) {
+  state.selectedColor = color;
+  document.querySelectorAll('.color-chip').forEach(c => c.classList.remove('selected'));
+  if (btn) btn.classList.add('selected');
+  saveState();
+}
+function addNote() {
+  const inp = document.getElementById('noteInput');
+  if (!inp) return;
+  const txt = inp.value.trim();
+  if (!txt) return;
+  state.notes.unshift({ id: Date.now(), text: txt, color: state.selectedColor || '#fef08a', done: false });
+  inp.value = '';
+  saveState();
+  renderNotes();
+}
+function speakNoteById(id) {
+  const n = state.notes.find(x => x.id === id);
+  if (n) speakText(n.text);
+}
+function toggleNote(id) {
+  state.notes = state.notes.map(x => x.id === id ? Object.assign({}, x, { done: !x.done }) : x);
+  saveState();
+  renderNotes();
+}
+function deleteNote(id) {
+  state.notes = state.notes.filter(x => x.id !== id);
+  saveState();
+  renderNotes();
+}
+function renderNotes() {
+  const box = document.getElementById('notesList');
+  if (!box) return;
+  if (!state.notes.length) { box.innerHTML = '<div class="card-box">No hay notas guardadas.</div>'; return; }
+  box.innerHTML = state.notes.map(n => `
+    <div class="postit ${n.done ? 'done' : ''}" style="background:${n.color};">
+      <p class="postit-text">${escapeHtml(n.text)}</p>
+      <div class="postit-actions">
+        <button type="button" class="mini-btn" style="background:#1d4ed8;color:#fff;" onclick="speakNoteById(${n.id})">🔊 OÍR</button>
+        <button type="button" class="mini-btn" style="background:#15803d;color:#fff;" onclick="toggleNote(${n.id})">${n.done ? '↩️ ABRIR' : '✅ HECHO'}</button>
+        <button type="button" class="mini-btn" style="background:#dc2626;color:#fff;" onclick="deleteNote(${n.id})">🗑️ BORRAR</button>
+      </div>
+    </div>
+  `).join('');
+}
+function startDictation() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const status = document.getElementById('dictateStatus');
+  if (!SpeechRec) { if (status) status.textContent = 'El dictado por voz requiere Chrome o Edge con micrófono permitido.'; return; }
+  const rec = new SpeechRec();
+  rec.lang = 'es-ES';
+  if (status) status.textContent = '🎙️ Escuchando... habla ahora.';
+  rec.onresult = (e) => {
+    const inp = document.getElementById('noteInput');
+    if (inp) inp.value = (inp.value ? inp.value + ' ' : '') + e.results[0][0].transcript;
+    if (status) status.textContent = '✅ Texto dictado. Pulsa GUARDAR NOTA.';
+  };
+  rec.onerror = () => { if (status) status.textContent = 'Revisa el permiso del micrófono.'; };
+  rec.start();
+}
+
+/* CONTACTOS / SECCION TELEFONO */
+function sanitizePhoneForTel(phone) {
+  return String(phone || '').replace(/[^\d+]/g, '');
+}
+
+function setContactStatus(msg, isError) {
+  const el = document.getElementById('contactSaveStatus');
+  if (!el) return;
+  el.textContent = msg || '';
+  el.style.color = isError ? '#dc2626' : '#15803d';
+}
+
+function applyPickedContactToForm(pickedName, pickedTel) {
+  const nameEl = document.getElementById('contactName');
+  const phoneEl = document.getElementById('contactPhone');
+  const cleanName = String(pickedName || '').trim();
+  const cleanTel = String(pickedTel || '').trim();
+  if (nameEl && cleanName) nameEl.value = cleanName;
+  if (phoneEl && cleanTel) phoneEl.value = cleanTel;
+}
+
+function savePickedOrTypedContact(name, phone, photoData) {
+  if (!Array.isArray(state.contacts)) state.contacts = [];
+  const newContact = {
+    id: Date.now() + Math.floor(Math.random() * 10000),
+    name: String(name).trim(),
+    phone: String(phone).trim(),
+    photo: photoData || ''
+  };
+  state.contacts.unshift(newContact);
+  saveState();
+  renderContacts();
+  return newContact;
+}
+
+function pickFromPhoneContacts() {
+  const hasPickerApi = !!(navigator.contacts && typeof navigator.contacts.select === 'function');
+  const vcfInput = document.getElementById('contactVcfInput');
+
+  if (hasPickerApi) {
+    setContactStatus('Abriendo agenda del móvil...', false);
+    navigator.contacts.select(['name', 'tel'], { multiple: false })
+      .then(results => {
+        if (!results || !results.length) {
+          setContactStatus('No se eligió ningún contacto de la agenda.', false);
+          return;
+        }
+        const item = results[0];
+        const pickedName = Array.isArray(item.name) ? (item.name[0] || '') : (item.name || '');
+        const pickedTel = Array.isArray(item.tel) ? (item.tel[0] || '') : (item.tel || '');
+        applyPickedContactToForm(pickedName, pickedTel);
+
+        if (pickedName || pickedTel) {
+          const finalName = String(pickedName || 'Contacto').trim();
+          const finalTel = String(pickedTel || '').trim();
+          if (finalTel) {
+            savePickedOrTypedContact(finalName, finalTel, '');
+            const nameEl = document.getElementById('contactName');
+            const phoneEl = document.getElementById('contactPhone');
+            if (nameEl) nameEl.value = '';
+            if (phoneEl) phoneEl.value = '';
+            setContactStatus('✓ Contacto "' + finalName + '" elegido de la agenda y guardado.', false);
+          } else {
+            setContactStatus('✓ Nombre cargado. Escribe o revisa el teléfono y pulsa GUARDAR CONTACTO.', false);
+          }
+        } else {
+          setContactStatus('El contacto elegido no traía nombre ni teléfono.', true);
+        }
+      })
+      .catch(() => {
+        if (vcfInput) {
+          setContactStatus('El navegador no abrió el selector directo; elige un archivo de contacto (.vcf) o escríbelo abajo.', true);
+          vcfInput.click();
+        } else {
+          setContactStatus('Este navegador no permite abrir la agenda directamente; escribe nombre y teléfono abajo.', true);
+        }
+      });
+  } else {
+    if (vcfInput) {
+      setContactStatus('Este navegador no abre la agenda en directo: puedes seleccionar una tarjeta/archivo de contacto (.vcf) o escribirlo abajo.', true);
+      vcfInput.click();
+    } else {
+      setContactStatus('Escribe nombre y teléfono abajo y pulsa GUARDAR CONTACTO.', true);
+    }
+  }
+}
+
+function importContactVcf(event) {
+  const file = event && event.target && event.target.files ? event.target.files[0] : null;
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const raw = String(ev.target.result || '');
+    ciguradas.</p>'; return; }
   box.innerHTML = state.meds.map(m => `
     <div class="med-item ${m.taken ? 'taken' : ''}">
       <div>
