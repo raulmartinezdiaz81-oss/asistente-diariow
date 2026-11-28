@@ -24,15 +24,19 @@
   <a href="../index.html" class="back-btn">⬅ VOLVER AL MENÚ</a>
 
   <section class="card-box">
-    <h2 class="sec-heading">📅 Mi Agenda</h2>
-    <p style="margin-top:0;color:#4b5563;font-weight:700;">Anota citas, recados o planes del día y márcalos al cumplirlos.</p>
-    <input id="agendaTitle" class="big-input" type="text" placeholder="¿Qué hay que hacer o a dónde hay que ir?">
+    <h2 class="sec-heading">📅 Agenda del Día y Próximas Citas</h2>
+    <div id="agendaList"></div>
+  </section>
+
+  <section class="card-box">
+    <h3 style="margin-top:0;">➕ Nueva Cita o Evento</h3>
+    <input id="agendaTitle" class="big-input" type="text" placeholder="¿Qué hay que hacer? (ej. Médica, Paseo, Compra)" onkeydown="if(event.key==='Enter')addAgendaItem()">
     <input id="agendaDate" class="big-input" type="date">
     <input id="agendaTime" class="big-input" type="time">
-    <input id="agendaPlace" class="big-input" type="text" placeholder="Lugar (opcional)">
-    <button type="button" class="action-btn btn-blue" onclick="addAgendaItem()">➕ AÑADIR A LA AGENDA</button>
+    <input id="agendaPlace" class="big-input" type="text" placeholder="Lugar (opcional, ej. Centro de salud)">
+    <div id="agendaSaveStatus" data-save-status style="font-weight:800;margin-bottom:8px;min-height:20px;color:#15803d;"></div>
+    <button type="button" class="action-btn btn-green" onclick="addAgendaItem()">💾 GUARDAR EN AGENDA</button>
   </section>
-  <div id="agendaList"></div>
 </div>
 
 <div id="sosModal" class="modal-backdrop">

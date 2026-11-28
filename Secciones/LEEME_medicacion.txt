@@ -1,0 +1,11 @@
+Secciones/medicacion.html — Tomas por franja horaria y alta rápida
+=======================================================================
+
+Qué contiene este archivo:
+1. Tomas de Hoy por Franja Horaria:
+   Agrupa las tomas del día en Desayuno, Comida, Merienda y Cena / Noche,
+   con contador de tomadas/total y botones de marcar o quitar.
+2. Alta Rápida de Medicación:
+   Permite seleccionar la franja horaria (con botones rápidos o desplegable),
+   escribir el medicamento y guardarlo al momento (también con tecla Enter).
+3. Tarjeta de Salud y Receta + Fichas y Citas Médicas.

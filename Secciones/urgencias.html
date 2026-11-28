@@ -23,14 +23,18 @@
 
   <a href="../index.html" class="back-btn">⬅ VOLVER AL MENÚ</a>
 
-  <section class="card-box" style="background:#fff1f2;border-color:#fda4af;">
-    <div style="font-weight:900;color:#9f1239;">📍 Teléfonos de urgencias (Alicante de origen)</div>
-    <div style="font-size:calc(14px * var(--scale));color:#881337;margin-top:4px;">Puedes editar el tipo, nombre o teléfono directamente en cada tarjeta.</div>
-  </section>
-  <div id="urgList"></div>
   <section class="card-box">
-    <h3 style="margin-top:0;">➕ Añadir Teléfono</h3>
-    <select id="urgKind" class="big-select">
+    <h2 class="sec-heading">🚨 Teléfonos de Urgencias (Alicante)</h2>
+    <p style="margin-top:0;color:#4b5563;font-weight:700;">Puedes editar cualquier nombre o teléfono directamente en su recuadro y se guarda solo. <span data-save-status style="color:#15803d;font-weight:800;"></span></p>
+    <div id="urgList"></div>
+    <button type="button" class="action-btn btn-amber" onclick="resetDefaultUrg()">🔄 RESTAURAR URGENCIAS DE ALICANTE</button>
+    <button type="button" class="action-btn btn-gray" onclick="clearAllUrg()">🗑️ VACIAR LISTA</button>
+  </section>
+
+  <section class="card-box">
+    <h3 style="margin-top:0;">➕ Añadir Otro Teléfono de Urgencia</h3>
+    <select id="urgKind" class="big-input">
+      <option value="🚨 Emergencias Generales">🚨 Emergencias Generales</option>
       <option value="🏥 Centro de Salud / Hospital">🏥 Centro de Salud / Hospital</option>
       <option value="🚑 Emergencias Sanitarias">🚑 Emergencias Sanitarias</option>
       <option value="🚒 Bomberos">🚒 Bomberos</option>
@@ -39,11 +43,9 @@
       <option value="🛡️ Guardia Civil">🛡️ Guardia Civil</option>
       <option value="📞 Otro servicio">📞 Otro servicio</option>
     </select>
-    <input id="urgName" class="big-input" type="text" placeholder="Nombre del servicio">
-    <input id="urgPhone" class="big-input" type="tel" placeholder="Teléfono">
-    <button type="button" class="action-btn btn-blue" onclick="addUrg()">💾 GUARDAR TELÉFONO</button>
-    <button type="button" class="action-btn btn-gray" onclick="resetDefaultUrg()">🔄 RESTAURAR TELÉFONOS DE ALICANTE</button>
-    <button type="button" class="action-btn btn-gray" onclick="clearAllUrg()">🗑️ VACIAR LISTA PARA OTRA ZONA</button>
+    <input id="urgName" class="big-input" type="text" placeholder="Nombre del servicio (ej. Centro de Salud Florida)">
+    <input id="urgPhone" class="big-input" type="tel" inputmode="tel" placeholder="Teléfono">
+    <button type="button" class="action-btn btn-red" onclick="addUrg()">➕ AÑADIR URGENCIA</button>
   </section>
 </div>
 
