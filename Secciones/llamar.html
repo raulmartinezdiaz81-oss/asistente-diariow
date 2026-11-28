@@ -32,7 +32,6 @@
   <section class="card-box">
     <h3 style="margin-top:0;">➕ Añadir Teléfono</h3>
     <button type="button" class="action-btn btn-amber" onclick="pickFromPhoneContacts()">📒 ELEGIR DESDE AGENDA DEL MÓVIL</button>
-    <input id="contactVcfInput" type="file" accept=".vcf,text/vcard,text/x-vcard" style="display:none;" onchange="importContactVcf(event)">
 
     <input id="contactName" class="big-input" type="text" placeholder="Nombre (ej. Hijo, Médica, Vecina)" onkeydown="if(event.key==='Enter')addContact()">
     <input id="contactPhone" class="big-input" type="tel" inputmode="tel" placeholder="Teléfono (ej. 600123456)" onkeydown="if(event.key==='Enter')addContact()">
