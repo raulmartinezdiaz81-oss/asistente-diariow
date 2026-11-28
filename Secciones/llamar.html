@@ -25,7 +25,7 @@
 
   <section class="card-box">
     <h2 class="sec-heading">📞 Teléfonos Guardados</h2>
-    <p style="margin-top:0;color:#4b5563;font-weight:700;">Toca <strong>LLAMAR AHORA</strong> para abrir la llamada en tu teléfono.</p>
+    <p style="margin-top:0;color:#4b5563;font-weight:700;">Toca <strong>LLAMAR AHORA</strong> para abrir la llamada en tu teléfono. <span data-save-status style="color:#15803d;font-weight:800;"></span></p>
     <div id="contactsList"></div>
   </section>
 
@@ -34,12 +34,12 @@
     <button type="button" class="action-btn btn-amber" onclick="pickFromPhoneContacts()">📒 ELEGIR DESDE AGENDA DEL MÓVIL</button>
     <input id="contactVcfInput" type="file" accept=".vcf,text/vcard,text/x-vcard" style="display:none;" onchange="importContactVcf(event)">
 
-    <input id="contactName" class="big-input" type="text" placeholder="Nombre (ej. Hijo, Médica, Vecina)">
-    <input id="contactPhone" class="big-input" type="tel" inputmode="tel" placeholder="Teléfono (ej. 600123456)">
+    <input id="contactName" class="big-input" type="text" placeholder="Nombre (ej. Hijo, Médica, Vecina)" onkeydown="if(event.key==='Enter')addContact()">
+    <input id="contactPhone" class="big-input" type="tel" inputmode="tel" placeholder="Teléfono (ej. 600123456)" onkeydown="if(event.key==='Enter')addContact()">
     <label style="display:block;font-weight:800;margin-bottom:6px;">Foto (opcional):</label>
     <input id="contactPhoto" class="big-input" type="file" accept="image/*">
 
-    <div id="contactSaveStatus" style="font-weight:800;margin-bottom:8px;min-height:20px;"></div>
+    <div id="contactSaveStatus" data-save-status style="font-weight:800;margin-bottom:8px;min-height:20px;"></div>
     <button type="button" class="action-btn btn-green" onclick="addContact()">💾 GUARDAR CONTACTO</button>
   </section>
 </div>
